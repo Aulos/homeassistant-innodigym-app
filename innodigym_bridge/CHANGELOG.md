@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.6
+- **Rep-counting & set-boundary reliability fixes** (diagnosed from a real P1 Plus workout where cross-cable counter routing and premature set endings dropped reps):
+  - **Release debounce (1.3 s continuous unload)** before auto-ending a set on handle release — brief slack between reps or momentary load dips no longer split a set early and start rest while you keep pulling.
+  - **Phantom-set protection:** sets that end with **0 counted reps in under 5 s** are treated as accidental touches/re-grips — the engine returns to `ready` **without logging a set or advancing the set pointer**.
+  - **Carry-over rep baseline + early start from rest:** each set's starting counter baseline is the previous set's final counter (and session start for set 1), not the moment `ready` first sees load. Loading the handle during `rest` starts the next set immediately. Reps pulled between sets or during rest are therefore counted toward the upcoming set instead of being silently erased.
+  - **Right load state parsed (`P[3]` `right_state_raw`):** `loaded` is now true when **left OR right** motor reports loaded (`loaded_any`); `0C 09` handle-button push events get a 1.5 s grace window against clobbering by an already in-flight stale telemetry poll. Fixes false "released" edges on right-cable exercises.
+  - **Workout ticks decoupled from telemetry timeouts:** `09 04` telemetry requests now run in a background task (max **1 in flight**, 0.6 s single-attempt timeout) while `workouts.on_tick` runs on a steady `poll_interval` timer — dropped replies near set end no longer stall ticks for ~3 s or delay auto-unload.
+  - **Per-set diagnostics in history/results:** each logged set now includes `start_counter_l/r`, `end_counter_l/r`, `unload_held_s` and `ended_wall` so future reviews can tell machine counter misses apart from app filtering.
+  - Recommendation for cross-cable exercises (woodchopper, Bulgarian belt squats): use `rep_source: max` (or default) rather than `left`/`right` because motor L/R counters are per-cable and do not always match anatomical side.
+
 ## 0.4.5
 - **All six dashboard panels now stack vertically one under another at full width on every screen size** (desktop, tablet and phone). Removed the legacy two-column `.grid-2` wrapper that put Resistance & Mode side-by-side next to Buzzer Volume / Event Log above 900px width.
 - Exact linear order: **Connection → Workouts → Resistance & Mode → Buzzer Volume → Event Log → Live Telemetry**.
