@@ -89,6 +89,18 @@ Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar pan
   - `GET /api/images/<name>` — serves user-uploaded images from `/data/images/` first, then bundled `static/exercise_images/`, with `X-Content-Type-Options: nosniff`. Safe basenames only (no path traversal, no SVG).
   - Save plans via `POST /api/workouts/save` with `"image": "<name-or-URL>"` on any exercise object. Note: workout images appear in the bridge web UI / Ingress sidebar panel; Home Assistant sensor entities don't render images.
 
+## Import / Export workout plans (App v0.3.3+)
+In **Workouts** on the bridge web page (or **Innodigym** sidebar Ingress panel):
+- **Export selected** — downloads the currently selected plan as a `.json` file (even a built-in starter plan — imports as an editable copy). **Export all** — downloads all your saved custom plans into one `innodigym-workouts-export.json` file. Back these files up anywhere or share them with another Innodigym P1 bridge user.
+- **Import JSON…** — pick an exported `.json` file to import it. The dropdown next to it controls what happens if an imported plan `id` already exists:
+  - **Rename duplicates** (default): assigns a fresh ID to imported duplicates — your existing plans are never overwritten.
+  - **Skip duplicates**: keeps your existing plans with matching IDs and only imports new ones.
+  - **Overwrite same ID**: replaces your saved plans that have matching IDs with the imported versions.
+- All-or-nothing validation: every plan in the file is validated before anything is saved — if one exercise/plan is invalid, nothing from that file is imported and you get a clear error banner. Uploaded exercise images themselves are files in `/data/images/` — an exported plan references them by `image` filename (and `image_mirror` flag), so on another machine re-upload the image files if they weren't bundled.
+- HTTP API (for scripts/HA automations):
+  - `GET http://<HA-IP>:8088/api/workouts/export` (`?id=<plan_id>` for one plan, `?presets=1` to include starter plans) → `{"format": "innodigym-workouts", "version": 1, "plans": [...]}`.
+  - `POST http://<HA-IP>:8088/api/workouts/import` (`?on_conflict=rename|skip|overwrite`) with raw JSON body (export envelope, array of plans, or a single plan object).
+
 ## Networking & Ingress
 - **Sidebar Ingress (`Innodigym` panel)** is enabled and routes through Home Assistant — works over `https://` (no mixed-content warning) and uses relative API paths.
 - Direct host port mapping: container `8099` → host `8088` by default (change or disable in the app's **Network** settings if needed). If you change the host port, update the HA integration's Bridge URL accordingly (Ingress keeps working without any host port).

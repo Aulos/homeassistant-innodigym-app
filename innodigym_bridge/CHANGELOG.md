@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+- **Workout Import / Export (JSON)**:
+  - **Export selected** downloads one plan as JSON (works on starter plans too, exported as editable copies); **Export all** downloads all your saved custom plans into `innodigym-workouts-export.json`.
+  - **Import JSON…** loads an exported `.json` file (or single plan / array via API) with a duplicate-ID mode selector: **Rename duplicates** (default — never overwrites your plans), **Skip duplicates**, or **Overwrite same ID**.
+  - Imports are validated **atomically** (an invalid plan anywhere in the file rejects the whole file with an error message and imports nothing), keep `image`, `image_mirror`, `rep_source`, weights/reps/rests, and persist to `/data/workout_plans.json` across restarts and updates.
+  - HTTP API: `GET /api/workouts/export` (`?id=`, `?presets=1`) and `POST /api/workouts/import` (`?on_conflict=` or body field, accepts envelope/list/single plan/`{"data": ...}`).
+
 ## 0.3.2
 - **Mirror artwork option**: new per-exercise `image_mirror` boolean (`Mirror` checkbox in each row of the plan editor). Flips images, GIFs, WebPs, and SVGs horizontally via CSS `scaleX(-1)` — animations keep playing uninterrupted, motion arrows mirror too, and captions stay unflipped.
 - Works per exercise entry, so L (left) and P (right) rows in a plan can have different mirror settings and are never merged by the editor. Also mirrored in plan preview thumbnails.
