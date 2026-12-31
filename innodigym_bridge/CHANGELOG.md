@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+- **Animated SVG exercise images** (SMIL `animate`/`animateTransform`/`animateMotion` and inline CSS `@keyframes`): upload `.svg` in the plan editor or via `POST /api/images/upload` (`Content-Type: image/svg+xml`) and reference as `"image": "<name>.svg"` in workout plans.
+- SVG safety hardening: allowlist XML sanitizer strips scripts, event handlers, external `href`s, `foreignObject`, DTD/entities, and non-geometry animations on upload; `.svg` responses are served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'` and `X-Content-Type-Options: nosniff`.
+- Animated WebP images remain fully supported (and are packaged in Python wheels alongside PNG/GIF).
+
 ## 0.3.0
 - **Exercise reference images & animated GIFs**: set a per-exercise `image` (uploaded file, bundled image, external URL, or data URI). Workout player shows a large reference card (switches to the next exercise's image during rest) without restarting GIFs on SSE updates, and the plan preview shows thumbnails.
 - **Upload images/GIFs from the plan editor**: new Image / GIF column with file upload (`POST /api/images/upload`, max 4 MB, PNG/JPEG/GIF/WebP verified by magic bytes) and `GET /api/images/{name}` serving. Uploaded files are stored byte-for-byte in Supervisor `/data/images/`, so animated GIF loops survive unchanged and persist across app updates.

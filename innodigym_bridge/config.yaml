@@ -1,5 +1,5 @@
 name: "Innodigym Bridge"
-version: "0.3.0"
+version: "0.3.1"
 slug: "innodigym_bridge"
 description: "Web UI & HTTP/SSE bridge for Innodigym P1 gyms via an ESPHome Bluetooth proxy or host Bluetooth"
 url: "https://github.com/Aulos/homeassistant-innodigym-app/tree/main/innodigym_bridge"

@@ -77,6 +77,14 @@ Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar pan
 - **In the workout player**: a large reference card shows the current exercise's image/GIF (during rest it already shows the **next** exercise so you can set up early). GIFs keep looping smoothly — SSE updates don't reset playback. Plan preview rows show small thumbnails.
 - **Via HTTP API**:
   - `POST /api/images/upload` — send raw image bytes with `Content-Type: image/gif` (or `image/png`, `image/jpeg`, `image/webp`) or JSON `{"data_base64": "..."}`. Returns `{"ok": true, "name": "<hash>.gif", "mime": "image/gif", "url": "api/images/<hash>.gif"}`. Bytes are magic-byte verified and stored **unmodified** in `/data/images/` so GIF animation frames and loop metadata are preserved.
+
+### Animated SVG images (App v0.3.1+)
+- Animated vector SVGs (**SMIL** `<animate>` / `<animateTransform>` / `<animateMotion>` or inline `<style>` CSS `@keyframes`, infinite loop via `repeatCount="indefinite"` or `infinite`) work natively inside the workout player's `<img>` tag — resolution-independent and tiny.
+- Upload an `.svg` from **Edit selected → Image / GIF → Upload**, or send `POST /api/images/upload` with `Content-Type: image/svg+xml` (raw SVG XML body). Max size **2 MB**.
+- **Allowed SVG elements** (keep your artwork within these so nothing gets stripped): `svg, g, defs, style, title, desc, path, rect, circle, ellipse, line, polyline, polygon, animate, animateTransform, animateMotion, animateColor, linearGradient, radialGradient, stop, clipPath`.
+  - Do **not** use `<a>`, `<script>`, `<image>`, `<use>`, `<foreignObject>`, `<set>`, `<mpath>`, `href`/`xlink:href` attributes, `on*` event attributes, or inline `style="..."` attributes — they are stripped by the sanitizer.
+  - `<animate>` `attributeName` is restricted to geometry/paint attributes (never `href`); `<animateTransform>` always animates `transform`. `<style>` must not use `url()`, `@import`, or `expression()`.
+- Served with `Content-Type: image/svg+xml`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`, so scripts/network loads cannot run even if someone opens the SVG URL directly. Verified in Chrome inside `<img>` under that exact CSP.
   - `GET /api/images/<name>` — serves user-uploaded images from `/data/images/` first, then bundled `static/exercise_images/`, with `X-Content-Type-Options: nosniff`. Safe basenames only (no path traversal, no SVG).
   - Save plans via `POST /api/workouts/save` with `"image": "<name-or-URL>"` on any exercise object. Note: workout images appear in the bridge web UI / Ingress sidebar panel; Home Assistant sensor entities don't render images.
 
