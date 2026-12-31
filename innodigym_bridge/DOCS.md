@@ -71,6 +71,15 @@ Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar pan
 - **Auto-unload on target reps** is an opt-in checkbox at workout start (off by default). Engine **never** auto-loads resistance.
 - Plans are saved in `/data/workout_plans.json` and last 200 sessions in `/data/workout_history.json` — persisted by Supervisor across app updates.
 
+### Exercise images & animated GIFs (App v0.3.0+)
+- Each exercise can have an optional `image` reference: an uploaded filename, a bundled filename (5 WCS animated GIFs + PNG stills are bundled), an `https://` / `http://` URL, or a base64 PNG/JPEG/GIF/WebP data URI.
+- **In the UI**: click **Edit selected** (or **New plan**) on a saved plan → use the **Image / GIF** column to **Upload** a PNG, JPG, GIF, or WebP (up to 4 MB) or paste a filename/URL → **Save plan**. Editing a plan keeps each exercise's `rep_source` (left/right/min/max counter selection) and image intact.
+- **In the workout player**: a large reference card shows the current exercise's image/GIF (during rest it already shows the **next** exercise so you can set up early). GIFs keep looping smoothly — SSE updates don't reset playback. Plan preview rows show small thumbnails.
+- **Via HTTP API**:
+  - `POST /api/images/upload` — send raw image bytes with `Content-Type: image/gif` (or `image/png`, `image/jpeg`, `image/webp`) or JSON `{"data_base64": "..."}`. Returns `{"ok": true, "name": "<hash>.gif", "mime": "image/gif", "url": "api/images/<hash>.gif"}`. Bytes are magic-byte verified and stored **unmodified** in `/data/images/` so GIF animation frames and loop metadata are preserved.
+  - `GET /api/images/<name>` — serves user-uploaded images from `/data/images/` first, then bundled `static/exercise_images/`, with `X-Content-Type-Options: nosniff`. Safe basenames only (no path traversal, no SVG).
+  - Save plans via `POST /api/workouts/save` with `"image": "<name-or-URL>"` on any exercise object. Note: workout images appear in the bridge web UI / Ingress sidebar panel; Home Assistant sensor entities don't render images.
+
 ## Networking & Ingress
 - **Sidebar Ingress (`Innodigym` panel)** is enabled and routes through Home Assistant — works over `https://` (no mixed-content warning) and uses relative API paths.
 - Direct host port mapping: container `8099` → host `8088` by default (change or disable in the app's **Network** settings if needed). If you change the host port, update the HA integration's Bridge URL accordingly (Ingress keeps working without any host port).

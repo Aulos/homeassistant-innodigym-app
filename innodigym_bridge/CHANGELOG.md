@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+- **Exercise reference images & animated GIFs**: set a per-exercise `image` (uploaded file, bundled image, external URL, or data URI). Workout player shows a large reference card (switches to the next exercise's image during rest) without restarting GIFs on SSE updates, and the plan preview shows thumbnails.
+- **Upload images/GIFs from the plan editor**: new Image / GIF column with file upload (`POST /api/images/upload`, max 4 MB, PNG/JPEG/GIF/WebP verified by magic bytes) and `GET /api/images/{name}` serving. Uploaded files are stored byte-for-byte in Supervisor `/data/images/`, so animated GIF loops survive unchanged and persist across app updates.
+- Bundled 5 looping animated reference GIFs (+ PNG stills) for the WCS P1 Plus routine (`wcs_hip_hinge_cable`, `wcs_bulgarian_belt`, `wcs_one_arm_row`, `wcs_woodchopper`, `wcs_hip_abduction`).
+- Plan editor now preserves per-exercise `rep_source` (left/right/min/max) and image when editing plans (previously editing a plan reset `rep_source` to `max`).
+- `/api/state` now reports bridge `version`.
+
 ## 0.2.0
 - Guided **Workouts**: starter plans + custom plan builder/editor, per-set weights/dropsets, automatic target weight setting between sets while unloaded, handle-button load/release detection, rep tracking from machine counter deltas, rest timers with skip, optional opt-in auto-unload on target reps, per-session set logging with peak force, and session history.
 - Plans and workout history persist in Supervisor `/data` (`workout_plans.json`, `workout_history.json`) — survive app updates and container rebuilds.
