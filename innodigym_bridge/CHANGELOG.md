@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5
+- **All six dashboard panels now stack vertically one under another at full width on every screen size** (desktop, tablet and phone). Removed the legacy two-column `.grid-2` wrapper that put Resistance & Mode side-by-side next to Buzzer Volume / Event Log above 900px width.
+- Exact linear order: **Connection → Workouts → Resistance & Mode → Buzzer Volume → Event Log → Live Telemetry**.
+- Removed CSS `order` reordering overrides so keyboard Tab order matches visual order, and DOM order matches screen order.
+
 ## 0.4.4
 - **Every dashboard card is now collapsible** — Resistance & Mode and Workouts join Connection, Live Telemetry, Buzzer Volume, and Event Log as uniform collapsible panels.
 - **Resistance & Mode**: collapsed by default on first visit (live header shows target `5.0 kg` badge and `Mode: Standard · Unloaded — tap to adjust`, `LOADED — unload first to change`, or `Workout auto-weight ON`); open/closed choice remembered per browser.
