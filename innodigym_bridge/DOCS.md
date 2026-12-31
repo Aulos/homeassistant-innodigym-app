@@ -59,6 +59,18 @@ An Innodigym P1 serves **one BLE connection cleanly**. Before starting this app 
 - Close INNODIGYM / VT Fit phone apps.
 - Make sure no other Home Assistant integration connects directly to the P1's BLE MAC.
 
+## Guided Workouts (App v0.2.0+)
+Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar panel):
+- Pick a **Starter plan** or your own **saved plan**, optionally create/edit a plan with the built-in per-set table editor (weights per cable, reps, sets, rest seconds — consecutive rows with same exercise & mode group into sets, so warm-ups / dropsets work).
+- Press **Start workout**:
+  1. Bridge sets the first set's weight/mode while machine is **unloaded**.
+  2. Press the **handle button** to start the set (or click Load if enabled).
+  3. Engine counts live reps (delta of machine's rep counters from set start), shows target progress and peak force, and beeps on device speaker when target reached.
+  4. Release the handle (or click **Finish set (Unload)**) — set is logged and the **rest timer** starts while the bridge **automatically applies the next set's weight**.
+  5. At rest end you get a ready cue; press handle for next set (or **Skip rest**).
+- **Auto-unload on target reps** is an opt-in checkbox at workout start (off by default). Engine **never** auto-loads resistance.
+- Plans are saved in `/data/workout_plans.json` and last 200 sessions in `/data/workout_history.json` — persisted by Supervisor across app updates.
+
 ## Networking & Ingress
 - **Sidebar Ingress (`Innodigym` panel)** is enabled and routes through Home Assistant — works over `https://` (no mixed-content warning) and uses relative API paths.
 - Direct host port mapping: container `8099` → host `8088` by default (change or disable in the app's **Network** settings if needed). If you change the host port, update the HA integration's Bridge URL accordingly (Ingress keeps working without any host port).

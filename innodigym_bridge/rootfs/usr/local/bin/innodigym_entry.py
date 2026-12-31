@@ -12,6 +12,7 @@ def build_argv(opts: dict) -> list[str]:
         "-m", "innodigym_ble.web",
         "--host", "0.0.0.0",
         "--port", "8099",
+        "--data-dir", "/data",
         "--name-hint", str(opts.get("name_hint") or ""),
     ]
     address = str(opts.get("address") or "").strip()
