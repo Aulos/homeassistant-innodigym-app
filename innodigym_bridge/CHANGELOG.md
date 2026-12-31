@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+- **Live Telemetry is now collapsible** and collapsed by default (cutting ~750px of vertical scrolling on phones). Its collapsed summary bar still shows live values at a glance: load-state badge (`● LOADED` / `○ IDLE` / `○ Offline`) and `Mode · Set X kg · Force L/R kg`. Click to expand for the 6 metric tiles, 30 s force chart and samples table.
+- Open/closed preference is remembered on that browser (`localStorage`); expanding immediately draws the chart from the live sample buffer (samples keep buffering while collapsed).
+
 ## 0.4.1
 - **Connection section auto-collapses when connected** into a compact summary bar (`● Connected · <model>` and `<MAC> · Auto-reconnect on (every 10 min)`). Click to expand anytime — your manual open/close choice is respected until connection state actually changes (live SSE updates never snap it shut while you're using it).
 - **Auto-expands when disconnected or connecting**, with a clear status callout and a one-tap primary button:
