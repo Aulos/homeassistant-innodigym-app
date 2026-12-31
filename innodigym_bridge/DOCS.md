@@ -73,6 +73,7 @@ Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar pan
 
 ### Exercise images & animated GIFs (App v0.3.0+)
 - Each exercise can have an optional `image` reference: an uploaded filename, a bundled filename (5 WCS animated GIFs + PNG stills are bundled), an `https://` / `http://` URL, or a base64 PNG/JPEG/GIF/WebP data URI.
+- Each exercise also accepts optional `"image_mirror": true` (or tick the **Mirror** checkbox in the **Image / GIF** column of the editor): flips the artwork left↔right with CSS `scaleX(-1)` without restarting animations (great for left vs right sides, e.g. set `image_mirror: true` on P/right entries so they face opposite to L/left). Text captions and labels outside the image never flip.
 - **In the UI**: click **Edit selected** (or **New plan**) on a saved plan → use the **Image / GIF** column to **Upload** a PNG, JPG, GIF, or WebP (up to 4 MB) or paste a filename/URL → **Save plan**. Editing a plan keeps each exercise's `rep_source` (left/right/min/max counter selection) and image intact.
 - **In the workout player**: a large reference card shows the current exercise's image/GIF (during rest it already shows the **next** exercise so you can set up early). GIFs keep looping smoothly — SSE updates don't reset playback. Plan preview rows show small thumbnails.
 - **Via HTTP API**:

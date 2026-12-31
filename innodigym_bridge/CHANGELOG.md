@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+- **Mirror artwork option**: new per-exercise `image_mirror` boolean (`Mirror` checkbox in each row of the plan editor). Flips images, GIFs, WebPs, and SVGs horizontally via CSS `scaleX(-1)` — animations keep playing uninterrupted, motion arrows mirror too, and captions stay unflipped.
+- Works per exercise entry, so L (left) and P (right) rows in a plan can have different mirror settings and are never merged by the editor. Also mirrored in plan preview thumbnails.
+
 ## 0.3.1
 - **Animated SVG exercise images** (SMIL `animate`/`animateTransform`/`animateMotion` and inline CSS `@keyframes`): upload `.svg` in the plan editor or via `POST /api/images/upload` (`Content-Type: image/svg+xml`) and reference as `"image": "<name>.svg"` in workout plans.
 - SVG safety hardening: allowlist XML sanitizer strips scripts, event handlers, external `href`s, `foreignObject`, DTD/entities, and non-geometry animations on upload; `.svg` responses are served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'` and `X-Content-Type-Options: nosniff`.
