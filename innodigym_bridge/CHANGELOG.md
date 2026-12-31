@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4
+- **Every dashboard card is now collapsible** — Resistance & Mode and Workouts join Connection, Live Telemetry, Buzzer Volume, and Event Log as uniform collapsible panels.
+- **Resistance & Mode**: collapsed by default on first visit (live header shows target `5.0 kg` badge and `Mode: Standard · Unloaded — tap to adjust`, `LOADED — unload first to change`, or `Workout auto-weight ON`); open/closed choice remembered per browser.
+- **Workouts**: open by default (Start workout stays above the fold) and remembers your choice — but automatically opens when a workout starts so the active player is never hidden. When collapsed, header shows live phase badge (`READY`/`ACTIVE SET`/`REST`/`COMPLETED`) and exercise/set progress. In Gym view, the outer Workouts header bar is hidden so nothing sits above the player.
+
 ## 0.4.3
 - **Buzzer Volume and Event Log are now collapsible**, collapsed by default like Connection and Live Telemetry — cutting more mobile scrolling (Buzzer Volume + Event Log + spacer took ~450px when expanded).
 - Collapsed headers still show live info: Buzzer Volume shows `Vol <level>` and muted/level hint; Event Log shows recent event count and a single-line preview of the latest event.

@@ -4,7 +4,7 @@ This app runs the `innodigym-web` server (from the `innodigym-ble` project) insi
 
 ## What it gives you
 - Live gym telemetry (force L/R, set weight L/R, reps, position, velocity, load state) via HTTP JSON and Server-Sent Events (`/api/state`, `/api/events`).
-- A web UI with a live force chart, weight/mode setting while unloaded, **Unload (`05 02`)**, volume, and an optional confirmation-gated **Load (`05 04`)** button. Connection, Live Telemetry, Buzzer Volume, and Event Log cards are collapsible (collapsed by default once connected / on first visit, with live summary values in each header and per-browser memory of your open/closed choices).
+- A web UI with a live force chart, weight/mode setting while unloaded, **Unload (`05 02`)**, volume, and an optional confirmation-gated **Load (`05 04`)** button. All six dashboard cards (Connection, Workouts, Resistance & Mode, Live Telemetry, Buzzer Volume, and Event Log) are collapsible with live summary values in each header and per-browser memory of your open/closed choices. Connection auto-collapses when connected; Workouts defaults open and auto-opens when a workout starts; Resistance & Mode, Live Telemetry, Buzzer Volume, and Event Log default collapsed on first visit.
 - A standard backend URL for the **Innodigym** Home Assistant custom integration, HA's **Innodigym** LLM Tool Provider, and the `innodigym-mcp` MCP server.
 
 ## Option A — Using an ESPHome Bluetooth Proxy (recommended for most HA boxes)
