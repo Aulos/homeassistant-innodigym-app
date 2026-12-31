@@ -1,6 +1,16 @@
 # Changelog
 
 ## 0.4.0
+- **Web UI overhaul (Wave 2 — Gym view, sticky HUD & gym-floor controls)**:
+  - **Sticky top HUD** on every screen: bridge link health (`● Live` / `⚠ Stale`), cable `LOADED`/`IDLE` state, target kg/cable, **Gym view** toggle, and an always-reachable one-tap **Unload** button (no confirmation, visually distinct from Load).
+  - **Stream staleness detection**: if no live update arrives from the bridge for >5 s (Wi-Fi drop, bridge restart, phone sleep), HUD shows `⚠ Stale` and a persistent warning bar — even if BLE still reports Connected. Recovers automatically when updates resume.
+  - **Gym view** activates automatically whenever `workout.phase !== 'idle'` (or manually via the HUD `Gym view` toggle): setup panels are hidden, workout controls move to the top, and the exercise image/GIF/animated SVG is displayed large on a light backing for legibility (side-by-side with stats on desktop; sized to fit one phone screen on mobile).
+  - **Active player polish**: only phase-relevant primary buttons are shown (`Begin set now`/`Load now` in ready, `Finish set & Unload` in active, `Skip rest` in rest); new **Skip set** button (ready/rest); `Up next:` label during rest; prominent target kg/mode/rep-source line; live left/right machine rep breakdown; elapsed workout time; phase-irrelevant `Load now` hidden outside `ready`.
+  - **Completion summary**: duration, sets met target, total reps, volume (kg×reps), and per-exercise aggregation replace the live rep/rest cards (raw set table tucked into a details block).
+  - **Screen Wake Lock** while a workout/Gym view is active, browser audio unlocked on any tap/key press and resumed on tab return, **3-2-1 rest countdown beeps**, rest urgency highlight, and haptic vibration cues where supported.
+  - **Manual weight controls**: disabled while LOADED with inline reason (`Unload first…`) and while guided auto-weight owns target weight; weight/mode form stays synced to machine state when you aren't editing it; new `−1 / −0.5 / +0.5 / +1` kg stepper buttons.
+  - Workout API snapshot now includes live `reps_l` and `reps_r` per-set deltas.
+
 - **Web UI overhaul (Wave 1 — visual bugs, feedback & daily picker safety)**:
   - Fixed CSS bug where `PAUSED` badge stayed visible during active sets (`[hidden]` rule).
   - Restored large hero rep/rest numbers (`.metric dd.wo-hero` specificity) and valid `<dl>` markup.
