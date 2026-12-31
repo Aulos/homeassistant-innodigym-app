@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1
+- **Connection section auto-collapses when connected** into a compact summary bar (`● Connected · <model>` and `<MAC> · Auto-reconnect on (every 10 min)`). Click to expand anytime — your manual open/close choice is respected until connection state actually changes (live SSE updates never snap it shut while you're using it).
+- **Auto-expands when disconnected or connecting**, with a clear status callout and a one-tap primary button:
+  - When auto-reconnect is ON: **Connect now** tries your saved gym MAC immediately instead of waiting for the periodic timer.
+  - When auto-reconnect is paused (e.g. after pressing **Disconnect**): **Connect & resume auto-connect** both reconnects and re-enables auto-connect.
+- **Explicit Disconnect side effects made clear**: Disconnect pauses and saves auto-reconnect off and stops any running workout — now stated in plain text next to Disconnect and in the confirmation toast.
+- **Scan results are state-aware**: the machine you are already connected to shows `● Connected` instead of a dead `Connect` button; other machines show **Switch** while connected. Connecting to another MAC is explained up front.
+- **Daily section order on desktop & mobile**: removed rigid `1.–6.` numbers and ordered sections **Connection (compact bar) → Workouts → Resistance & Mode (with Buzzer Volume & Event Log) → Live Telemetry & chart** — plan picker sits near the top of the screen when connected, without scrolling past the telemetry chart.
+- **Start workout button moved directly under the plan dropdown** (above the automation options and exercise preview list) and the long workout explainer paragraph folded into a collapsible help line — on a 390×844 phone, Start workout now sits around y≈480px instead of >1,800px.
+- Polish: symmetric set weight displays as `5.0 kg` instead of wrapping `5.0 / 5.0` with orphaned `kg`; removed `(stored in data dir)` technical wording from auto-connect info.
+
 ## 0.4.0
 - **Web UI overhaul (Wave 3 — exercise-card plan builder & artwork picker)**:
   - Replaced the flat 30-row per-set table (and its implicit "consecutive identical rows merge" grouping) with **explicit exercise cards**: one card per exercise with nested set rows. Cards never merge or split on save — identical adjacent exercises stay separate exercises.
