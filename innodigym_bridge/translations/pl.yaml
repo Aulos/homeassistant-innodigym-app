@@ -1,0 +1,19 @@
+configuration:
+  address:
+    name: "Adres MAC urządzenia BLE (opcjonalnie)"
+    description: "Adres MAC siłownika (np. AA:BB:CC:DD:EE:FF), albo zostaw puste aby wyszukać automatycznie. Możesz też wpisać go w interfejsie webowym."
+  name_hint:
+    name: "Podpowiedź nazwy urządzenia"
+    description: "Nazwa reklamowana urządzenia, np. 'P1 Plus'."
+  esphome_proxy:
+    name: "Serwer proxy Bluetooth ESPHome (opcjonalnie)"
+    description: "Adres IP lub nazwa hosta ESP32 Bluetooth Proxy (port TCP 6053). Wpisz, aby użyć proxy ESP — karta Bluetooth na hoście Home Assistant NIE jest potrzebna. Zostaw puste, aby użyć lokalnego Bluetooth hosta (BlueZ)."
+  esphome_noise_psk:
+    name: "Klucz szyfrowania Noise ESPHome (opcjonalnie)"
+    description: "Wartość api.encryption.key z pliku YAML ESPHome, jeśli proxy używa szyfrowania Noise. Zostaw puste przy braku szyfrowania API."
+  allow_load:
+    name: "Zezwól na zdalne obciążenie Load (05 04)"
+    description: "Włącza przycisk Load w interfejsie webowym (oraz Load w Home Assistant). Włączanie napięcia kabli włącza silnik — domyślnie wyłączone."
+  force_limits:
+    name: "Zezwól na ciężary poniżej minimum UI"
+    description: "Pomija minimalny ciężar zgłaszany przez maszynę (np. 1 kg zamiast 3 kg na linkę). Maksimum bezpieczeństwa nadal obowiązuje."

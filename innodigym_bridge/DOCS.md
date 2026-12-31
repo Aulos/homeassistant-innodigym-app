@@ -1,0 +1,68 @@
+# Innodigym Bridge — Documentation
+
+This app runs the `innodigym-web` server (from the `innodigym-ble` project) inside Home Assistant OS / Supervised as a container App.
+
+## What it gives you
+- Live gym telemetry (force L/R, set weight L/R, reps, position, velocity, load state) via HTTP JSON and Server-Sent Events (`/api/state`, `/api/events`).
+- A web UI with live force chart, weight/mode setting while unloaded, **Unload (`05 02`)**, volume, and an optional confirmation-gated **Load (`05 04`)** button.
+- A standard backend URL for the **Innodigym** Home Assistant custom integration, HA's **Innodigym** LLM Tool Provider, and the `innodigym-mcp` MCP server.
+
+## Option A — Using an ESPHome Bluetooth Proxy (recommended for most HA boxes)
+
+Most mini-PCs / HA boxes don't have good Bluetooth signal to the gym (or no BT adapter at all). An ESP32 running ESPHome **Bluetooth Proxy** placed near the gym solves that.
+
+### ESP32 requirements
+- ESPHome `bluetooth_proxy:` enabled with **active connections** supported (advertisement-only `passive` proxies cannot connect GATT or write commands).
+- Native API reachable on TCP port `6053` from the HA host.
+- If `api.encryption.key` (Noise) is set in your ESPHome YAML, put that exact base64 key in **`esphome_noise_psk`**. If the proxy uses no encryption, leave `esphome_noise_psk` blank.
+  - Note: `bleak-esphome` connects with `noise_psk` (or unencrypted); legacy plaintext `api.password` is not used.
+- The ESP proxy must be **within Bluetooth range of the P1 gym** and have **free BLE connection slots** (ESPHome default is usually 3–5 slots; close other clients using the proxy if slots are full).
+
+### App settings
+- `esphome_proxy`: ESP32 IP or hostname (e.g. `192.168.2.50` — `:6053` suffix optional).
+- `esphome_noise_psk`: Noise encryption key (masked field in UI; never returned by `/api/state`).
+- `address`: your gym's BLE MAC, or leave blank to auto-find.
+
+**Leave `esphome_proxy` blank to use local Bluetooth instead.**
+
+## Option B — Using Bluetooth on the Home Assistant host
+
+- Leave `esphome_proxy` blank.
+- The app uses BlueZ over host D-Bus (`host_dbus: true` is set in `config.yaml`).
+- Requires working Bluetooth hardware on the HA machine within range of the gym.
+- `apparmor: false` is set because BlueZ GATT D-Bus socket mediation commonly trips default AppArmor profiles on BLE add-ons. **Protection mode stays ON** (`full_access` is not requested).
+
+## Configuration options
+
+| Option | Default | Description |
+|---|---|---|
+| `address` | `""` | BLE MAC of gym (auto-connects on startup). Empty = auto-find a unique nearby Innodigym machine. |
+| `name_hint` | `"P1 Plus"` | Advertised name hint (`P1 Plus` / `P1 Max` / `P1 Lite`). |
+| `allow_load` | `false` | Enables remote Load (`05 04`) button in UI and `/api/load`. Off by default. |
+| `force_limits` | `false` | Allow target weights below machine's UI minimum (hard max 75 kg/cable still applies). |
+| `esphome_proxy` | `""` | ESPHome proxy IP/hostname. Blank = local BlueZ Bluetooth. |
+| `esphome_noise_psk` | `""` | Noise encryption key (`api.encryption.key`), masked in UI. |
+
+After changing options, **restart the app** (Supervisor offers *Restart* after saving).
+
+## Using with the Innodigym Home Assistant integration & Assist Tool Provider
+
+1. Install the companion HACS integration from **https://github.com/Aulos/homeassistant-innodigym** (v0.2.0+ gives you both entities and the native **Innodigym** Tool Provider chip).
+2. Point its **Bridge URL** at this app:
+   - If already added pointing elsewhere (e.g. `http://192.168.2.18:8080`), use **Settings → Devices & Services → Innodigym → ⋮ menu → Reconfigure** and enter `http://<HA-host-IP>:8088` (e.g. `http://192.168.2.2:8088`).
+   - If not added yet: **Settings → Devices & Services → Add Integration → Innodigym** and enter `http://<HA-host-IP>:8088`.
+3. Reconfigure reloads the integration itself — entities, automations and LLM API keep working.
+
+### Important: one BLE central at a time
+An Innodigym P1 serves **one BLE connection cleanly**. Before starting this app with BLE enabled:
+- Stop any `innodigym-web` process running on another PC (e.g. `192.168.2.18:8080`).
+- Close INNODIGYM / VT Fit phone apps.
+- Make sure no other Home Assistant integration connects directly to the P1's BLE MAC.
+
+## Networking & Ingress
+- **Sidebar Ingress (`Innodigym` panel)** is enabled and routes through Home Assistant — works over `https://` (no mixed-content warning) and uses relative API paths.
+- Direct host port mapping: container `8099` → host `8088` by default (change or disable in the app's **Network** settings if needed). If you change the host port, update the HA integration's Bridge URL accordingly (Ingress keeps working without any host port).
+
+## Security notes
+- `innodigym-web` has **no built-in login**. Port `8088` on your LAN allows anyone on your Wi-Fi to read state and change weight/unload (and Load if `allow_load` is on). Restrict it to trusted LAN only, or keep the host port restricted by firewall to HA itself.
+- Keep `allow_load: false` unless you actively want remote Load.

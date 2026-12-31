@@ -1,0 +1,19 @@
+configuration:
+  address:
+    name: "Gym BLE MAC address (optional)"
+    description: "BLE MAC address of your P1 gym (e.g. AA:BB:CC:DD:EE:FF), or leave blank to auto-find a unique nearby machine. You can also change it in the web UI."
+  name_hint:
+    name: "Device name hint"
+    description: "Advertised name used to label/select the machine, e.g. 'P1 Plus'."
+  esphome_proxy:
+    name: "ESPHome Bluetooth proxy (optional)"
+    description: "IP address or hostname of an ESP32 Bluetooth proxy (TCP 6053). Fill this to use the ESP proxy — NO Bluetooth adapter needed on the Home Assistant host. Leave blank to use the host's own Bluetooth adapter via BlueZ."
+  esphome_noise_psk:
+    name: "ESPHome Noise encryption key (optional)"
+    description: "api.encryption.key from your ESPHome YAML if the proxy uses Noise encryption. Leave blank if the proxy's native API is unencrypted."
+  allow_load:
+    name: "Allow remote Load (05 04)"
+    description: "Enable the Load Resistance button in the web UI (and allow-load for Home Assistant). Loading resistance engages the motor — off by default; handle button loading always works without this."
+  force_limits:
+    name: "Allow weights below machine UI minimum"
+    description: "Bypass machine-reported minimum weight check (e.g. allow 1 kg/cable when UI min is 3 kg). Hard max still applies."
