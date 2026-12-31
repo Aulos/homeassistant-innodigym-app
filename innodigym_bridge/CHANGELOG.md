@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4
+- **Self-contained ZIP workout archives (plans + images/animations)**:
+  - **Export selected (.zip)** and **Export all (.zip)** now download a `.zip` archive containing `workouts.json` **plus every referenced image/animation file** (`images/...` — SVGs, animated GIFs, WebPs, PNGs) so exports work on another bridge with zero broken images!
+  - **Import ZIP / JSON…** accepts either a `.zip` archive or a `.json` file in one button: ZIP imports restore the image files into `/data/images/` and link plans to them automatically (reusing identical files already present, and renaming colliding filenames with different content so nothing on your server is overwritten accidentally).
+  - **Export JSON** button still gives plain `.json` plan definitions without images when you want that.
+  - Security: zip-slip and zip-bomb protection, magic-byte verification on raster images (stored byte-identical so GIF/WebP animations stay intact), SVG sanitizer on archived SVGs, and full pre-validation of both plans and images before anything is written (an invalid item in the archive writes nothing).
+
 ## 0.3.3
 - **Workout Import / Export (JSON)**:
   - **Export selected** downloads one plan as JSON (works on starter plans too, exported as editable copies); **Export all** downloads all your saved custom plans into `innodigym-workouts-export.json`.

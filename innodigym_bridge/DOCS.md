@@ -89,17 +89,19 @@ Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar pan
   - `GET /api/images/<name>` — serves user-uploaded images from `/data/images/` first, then bundled `static/exercise_images/`, with `X-Content-Type-Options: nosniff`. Safe basenames only (no path traversal, no SVG).
   - Save plans via `POST /api/workouts/save` with `"image": "<name-or-URL>"` on any exercise object. Note: workout images appear in the bridge web UI / Ingress sidebar panel; Home Assistant sensor entities don't render images.
 
-## Import / Export workout plans (App v0.3.3+)
+## Import / Export workout plans (App v0.3.4+ — ZIP archives with images)
 In **Workouts** on the bridge web page (or **Innodigym** sidebar Ingress panel):
-- **Export selected** — downloads the currently selected plan as a `.json` file (even a built-in starter plan — imports as an editable copy). **Export all** — downloads all your saved custom plans into one `innodigym-workouts-export.json` file. Back these files up anywhere or share them with another Innodigym P1 bridge user.
-- **Import JSON…** — pick an exported `.json` file to import it. The dropdown next to it controls what happens if an imported plan `id` already exists:
-  - **Rename duplicates** (default): assigns a fresh ID to imported duplicates — your existing plans are never overwritten.
-  - **Skip duplicates**: keeps your existing plans with matching IDs and only imports new ones.
-  - **Overwrite same ID**: replaces your saved plans that have matching IDs with the imported versions.
-- All-or-nothing validation: every plan in the file is validated before anything is saved — if one exercise/plan is invalid, nothing from that file is imported and you get a clear error banner. Uploaded exercise images themselves are files in `/data/images/` — an exported plan references them by `image` filename (and `image_mirror` flag), so on another machine re-upload the image files if they weren't bundled.
-- HTTP API (for scripts/HA automations):
-  - `GET http://<HA-IP>:8088/api/workouts/export` (`?id=<plan_id>` for one plan, `?presets=1` to include starter plans) → `{"format": "innodigym-workouts", "version": 1, "plans": [...]}`.
-  - `POST http://<HA-IP>:8088/api/workouts/import` (`?on_conflict=rename|skip|overwrite`) with raw JSON body (export envelope, array of plans, or a single plan object).
+- **Export selected (.zip)** — downloads a `.zip` archive for the selected plan (works on starter plans too) **including all its image/animation files**. **Export all (.zip)** — downloads one `.zip` with all your saved custom plans **plus all images/animations they reference** (each image packed once). This is the recommended way to back up workouts or move/share them to another bridge — animations (SVG, GIF, WebP) come along inside the archive!
+- **Export JSON** — downloads plain `.json` with plan definitions **only** (no image files), useful for quick sharing or git-friendly text diffs when plans use external URLs or bundled images.
+- **Import ZIP / JSON…** — pick **either a `.zip` archive or a `.json` file** (auto-detected):
+  - From a **`.zip`**: plans are imported and the `images/...` files inside the archive are restored into `/data/images/`, with plan image references wired to them automatically. If an image with the exact same bytes is already present, it is reused (no duplicates); if a *different* image happens to have the same filename, the imported copy gets a fresh filename and the imported plan is updated to point to it — your existing files and plans are never clobbered by an image name collision.
+  - Duplicate **plan IDs** follow the dropdown next to the button: **Rename duplicates** (default — fresh IDs, never overwrites your plans), **Skip duplicates**, or **Overwrite same ID**.
+  - External image URLs (`https://...`) are kept as URL references (not downloaded into the archive).
+- **Validation & security**: zip-slip paths (`../`) are ignored, archive sizes/entry counts are bounded, raster files are checked by magic bytes and stored byte-for-byte (GIF/WebP loops unchanged), archived SVGs are sanitized with the strict SVG allowlist, and **everything** (all plans and all images) is validated before anything is written to disk — an invalid file in the archive imports nothing.
+- **HTTP API** (for scripts/HA automations):
+  - `GET http://<HA-IP>:8088/api/workouts/export.zip` (`?id=<plan_id>` for one plan, `?presets=1` to include starter plans) → `application/zip` archive (`workouts.json` + `images/...`).
+  - `GET http://<HA-IP>:8088/api/workouts/export` (`?format=zip` also returns the archive) → plain JSON `{"format": "innodigym-workouts", "version": 1, "plans": [...]}` when called without `format=zip`.
+  - `POST http://<HA-IP>:8088/api/workouts/import` (`?on_conflict=rename|skip|overwrite`) with raw `.zip` bytes (`Content-Type: application/zip`) or raw JSON → response includes `imported`, `renamed`, `overwritten`, `skipped`, `images_imported`, `images_reused`, `missing_images`, and `plan_ids`.
 
 ## Networking & Ingress
 - **Sidebar Ingress (`Innodigym` panel)** is enabled and routes through Home Assistant — works over `https://` (no mixed-content warning) and uses relative API paths.
