@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0
+- **Web UI overhaul (Wave 1 — visual bugs, feedback & daily picker safety)**:
+  - Fixed CSS bug where `PAUSED` badge stayed visible during active sets (`[hidden]` rule).
+  - Restored large hero rep/rest numbers (`.metric dd.wo-hero` specificity) and valid `<dl>` markup.
+  - Fixed mobile layout overflow and oversized builder checkboxes; fixed broken auto-connect label wrapping on phones.
+  - Action confirmations/errors now appear as a fixed bottom toast in the current viewport (errors persist until dismissed with `role="alert"`; successes auto-hide after 5 s), so refusals are never missed off-screen.
+  - Delete plan and Stop workout now ask for confirmation (Unload stays instant with no confirmation). Delete styled as danger.
+  - `aria-invalid` is only set for real input validation errors, not server/BLE refusals.
+  - Saved workout plans are listed above Starter plans and your last-selected plan is remembered in `localStorage` (so returning users don't accidentally start the 5 kg Starter Push instead of their own plan).
+  - Import/Export controls folded into a labeled collapsible section; plan preview summarizes varied sets accurately; workout history renders immediately and shows duration + per-exercise breakdown.
+  - Safety buttons no longer show raw protocol hex codes on their labels (moved to tooltips); Unload uses a distinct high-contrast amber style instead of sharing red with Load.
+  - **Finish set & Unload** now also works while paused (safely unloads first, then logs the set and starts rest).
+
 ## 0.3.5
 - **Auto-connect & auto-reconnect settings in App Configuration**:
   - New App option **`auto_connect`** (default `true`): connect automatically when the app starts (including after **app updates and restarts**) and keep reconnecting while disconnected. Set to `false` to turn auto-connect off completely.
