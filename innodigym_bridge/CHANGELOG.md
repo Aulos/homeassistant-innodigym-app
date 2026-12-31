@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+- **Buzzer Volume and Event Log are now collapsible**, collapsed by default like Connection and Live Telemetry — cutting more mobile scrolling (Buzzer Volume + Event Log + spacer took ~450px when expanded).
+- Collapsed headers still show live info: Buzzer Volume shows `Vol <level>` and muted/level hint; Event Log shows recent event count and a single-line preview of the latest event.
+- Open/closed preference is remembered per browser (`localStorage`); manual toggles are never touched by SSE updates.
+
 ## 0.4.2
 - **Live Telemetry is now collapsible** and collapsed by default (cutting ~750px of vertical scrolling on phones). Its collapsed summary bar still shows live values at a glance: load-state badge (`● LOADED` / `○ IDLE` / `○ Offline`) and `Mode · Set X kg · Force L/R kg`. Click to expand for the 6 metric tiles, 30 s force chart and samples table.
 - Open/closed preference is remembered on that browser (`localStorage`); expanding immediately draws the chart from the live sample buffer (samples keep buffering while collapsed).
