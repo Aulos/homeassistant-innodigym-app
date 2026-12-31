@@ -5,6 +5,12 @@ configuration:
   name_hint:
     name: "Podpowiedź nazwy urządzenia"
     description: "Nazwa reklamowana urządzenia, np. 'P1 Plus'."
+  auto_connect:
+    name: "Automatyczne łączenie przy starcie i ponawianie połączenia"
+    description: "Automatycznie łączy się z siłownią przy starcie aplikacji (również po aktualizacji lub restarcie) i ponawia próby, gdy połączenie jest rozłączone. Używa adresu z opcji address lub ostatniego zapamiętanego adresu z /data. Kliknięcie Disconnect w interfejsie webowym wstrzymuje ponawianie do następnego ręcznego połączenia lub restartu aplikacji."
+  reconnect_interval_min:
+    name: "Odstęp ponawiania połączenia (minuty)"
+    description: "Co ile minut ponawiać próbę połączenia, gdy siłownia jest rozłączona (domyślnie 10 minut). Ustaw 0, aby wyłączyć okresowe próby (połączenie przy starcie nadal działa, gdy auto_connect jest włączone)."
   esphome_proxy:
     name: "Serwer proxy Bluetooth ESPHome (opcjonalnie)"
     description: "Adres IP lub nazwa hosta ESP32 Bluetooth Proxy (port TCP 6053). Wpisz, aby użyć proxy ESP — karta Bluetooth na hoście Home Assistant NIE jest potrzebna. Zostaw puste, aby użyć lokalnego Bluetooth hosta (BlueZ)."

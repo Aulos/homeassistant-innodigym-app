@@ -38,6 +38,8 @@ Most mini-PCs / HA boxes don't have good Bluetooth signal to the gym (or no BT a
 |---|---|---|
 | `address` | `""` | BLE MAC of gym (auto-connects on startup). Empty = auto-find a unique nearby Innodigym machine. |
 | `name_hint` | `"P1 Plus"` | Advertised name hint (`P1 Plus` / `P1 Max` / `P1 Lite`). |
+| `auto_connect` | `true` | Auto-connect to the gym on app startup (also after updates/restarts) and auto-reconnect while disconnected. Set `false` to disable completely. |
+| `reconnect_interval_min` | `10` | Minutes between auto-reconnect attempts while disconnected (default 10 min). Set `0` to disable periodic retries (startup auto-connect still runs). |
 | `allow_load` | `false` | Enables remote Load (`05 04`) button in UI and `/api/load`. Off by default. |
 | `force_limits` | `false` | Allow target weights below machine's UI minimum (hard max 75 kg/cable still applies). |
 | `esphome_proxy` | `""` | ESPHome proxy IP/hostname. Blank = local BlueZ Bluetooth. |
@@ -58,6 +60,20 @@ An Innodigym P1 serves **one BLE connection cleanly**. Before starting this app 
 - Stop any `innodigym-web` process running on another PC (e.g. `192.168.2.18:8080`).
 - Close INNODIGYM / VT Fit phone apps.
 - Make sure no other Home Assistant integration connects directly to the P1's BLE MAC.
+
+## Auto-connect after updates & 10-minute reconnect loop (App v0.3.5+)
+You can configure this in **two ways** (both survive app updates):
+1. **App Configuration tab (Supervisor options)** — two settings control the policy on startup:
+   - `auto_connect` (`true` by default): enables startup auto-connect and auto-reconnect while disconnected. Set to `false` and restart the app to turn it off completely.
+   - `reconnect_interval_min` (`10` by default): how many minutes between reconnect attempts while the gym is disconnected. Set `0` to disable periodic retries (startup connect still happens).
+   - `address` (optional): if you put your gym's BLE MAC here, startup auto-connect uses this exact MAC. You can leave `address` blank and still get auto-connect (see below).
+2. **Automatic last-connected memory (recommended — zero App options editing needed for the MAC)**:
+   - Whenever you click **Connect** and it succeeds in the web UI (or call `/api/connect`), the bridge saves that gym's BLE address and name to **`/data/bridge_state.json`** inside Supervisor's persistent `/data` volume (the same place your workout plans live).
+   - On every app restart or app update, if `auto_connect` is enabled, the bridge auto-connects to `address` option (if non-empty), otherwise to the remembered address from `/data/bridge_state.json`.
+   - Because `/data` survives app updates, reconnects also work automatically **after every app update** — you never need to click Connect by hand again.
+- **Disconnect button behavior**: clicking **Disconnect** in the web UI unloads resistance safely, disconnects BLE, and **pauses auto-reconnect** for the running session so the bridge doesn't immediately reconnect against your wish. Clicking **Connect** manually re-enables auto-connect, and restarting the app re-applies `auto_connect` from App Configuration (`true` by default).
+- **Works with both Bluetooth modes**: local BlueZ (`esphome_proxy` blank) and ESPHome Bluetooth proxy (`esphome_proxy` set — reconnect calls go through the same proxy link).
+- **API / UI**: Connection card has an **Auto-connect & auto-reconnect** checkbox and shows the current target address and interval. `GET /api/state` includes `auto_connect` (`enabled`, `address`, `interval_s`, `active`). `POST /api/autoconnect` accepts `{"enabled": true, "address": "AA:BB:CC:DD:EE:FF", "name_hint": "P1 Plus", "interval_s": 600, "connect_now": true}` to set/save target and trigger an immediate connection attempt (`interval_s` in seconds: `600` = 10 min).
 
 ## Guided Workouts (App v0.2.0+)
 Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar panel):

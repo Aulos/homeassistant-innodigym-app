@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.5
+- **Auto-connect & auto-reconnect settings in App Configuration**:
+  - New App option **`auto_connect`** (default `true`): connect automatically when the app starts (including after **app updates and restarts**) and keep reconnecting while disconnected. Set to `false` to turn auto-connect off completely.
+  - New App option **`reconnect_interval_min`** (default `10` minutes): how often to retry reconnecting while disconnected. Set to `0` to disable periodic retries (startup auto-connect still runs).
+- **Remembers your gym across updates without changing App `address`**: every successful manual connection in the web UI saves the gym's BLE address to `/data/bridge_state.json` (persistent Supervisor `/data`), and on startup the bridge connects to `address` option if set, otherwise that remembered address. Works whether connecting via local BlueZ or ESPHome Bluetooth proxy.
+- Explicit **Disconnect** in the web UI pauses auto-reconnect until the next manual Connect (or app restart with `auto_connect: true`, since the App option is authoritative on startup). Clean App restarts never clear auto-connect state.
+- Connection card in web UI now shows an **Auto-connect & auto-reconnect** checkbox and the current target address + interval. HTTP API: `POST /api/autoconnect` (`enabled`, `address`, `name_hint`, `interval_s`, `connect_now`) and `auto_connect` block in `/api/state`.
+
 ## 0.3.4
 - **Self-contained ZIP workout archives (plans + images/animations)**:
   - **Export selected (.zip)** and **Export all (.zip)** now download a `.zip` archive containing `workouts.json` **plus every referenced image/animation file** (`images/...` — SVGs, animated GIFs, WebPs, PNGs) so exports work on another bridge with zero broken images!

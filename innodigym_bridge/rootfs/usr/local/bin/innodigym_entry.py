@@ -22,6 +22,18 @@ def build_argv(opts: dict) -> list[str]:
         args.append("--allow-load")
     if opts.get("force_limits") is True:
         args.append("--force-limits")
+    if opts.get("auto_connect", True) is False:
+        args.append("--no-auto-connect")
+    else:
+        args.append("--auto-connect")
+    try:
+        iv_min = float(opts.get("reconnect_interval_min", 10))
+    except (TypeError, ValueError):
+        iv_min = 10.0
+    if iv_min != iv_min:  # NaN guard
+        iv_min = 10.0
+    iv_min = max(0.0, min(1440.0, iv_min))
+    args += ["--reconnect-interval", str(int(round(iv_min * 60.0)))]
     proxy = str(opts.get("esphome_proxy") or "").strip()
     if proxy:
         args += ["--esphome-proxy", proxy]

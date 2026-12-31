@@ -5,6 +5,12 @@ configuration:
   name_hint:
     name: "Device name hint"
     description: "Advertised name used to label/select the machine, e.g. 'P1 Plus'."
+  auto_connect:
+    name: "Auto-connect on startup & auto-reconnect"
+    description: "Connect automatically to your gym when the app starts (including after app updates/restarts) and retry reconnecting while disconnected. Uses the address option if filled, otherwise the last connected gym's address saved in /data. Clicking Disconnect in the web UI pauses auto-reconnect until the next manual connect or app restart."
+  reconnect_interval_min:
+    name: "Auto-reconnect interval (minutes)"
+    description: "How often to retry reconnecting while disconnected (default 10 minutes). Set to 0 to disable periodic retries (startup auto-connect still runs when auto_connect is on)."
   esphome_proxy:
     name: "ESPHome Bluetooth proxy (optional)"
     description: "IP address or hostname of an ESP32 Bluetooth proxy (TCP 6053). Fill this to use the ESP proxy — NO Bluetooth adapter needed on the Home Assistant host. Leave blank to use the host's own Bluetooth adapter via BlueZ."

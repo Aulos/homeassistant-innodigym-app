@@ -1,5 +1,5 @@
 name: "Innodigym Bridge"
-version: "0.3.4"
+version: "0.3.5"
 slug: "innodigym_bridge"
 description: "Web UI & HTTP/SSE bridge for Innodigym P1 gyms via an ESPHome Bluetooth proxy or host Bluetooth"
 url: "https://github.com/Aulos/homeassistant-innodigym-app/tree/main/innodigym_bridge"
@@ -25,6 +25,8 @@ ports_description:
 options:
   address: ""
   name_hint: "P1 Plus"
+  auto_connect: true
+  reconnect_interval_min: 10
   allow_load: false
   force_limits: false
   esphome_proxy: ""
@@ -32,6 +34,8 @@ options:
 schema:
   address: "str"
   name_hint: "str"
+  auto_connect: "bool"
+  reconnect_interval_min: "int"
   allow_load: "bool"
   force_limits: "bool"
   esphome_proxy: "str"
