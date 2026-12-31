@@ -1,6 +1,16 @@
 # Changelog
 
 ## 0.4.0
+- **Web UI overhaul (Wave 3 — exercise-card plan builder & artwork picker)**:
+  - Replaced the flat 30-row per-set table (and its implicit "consecutive identical rows merge" grouping) with **explicit exercise cards**: one card per exercise with nested set rows. Cards never merge or split on save — identical adjacent exercises stay separate exercises.
+  - New **Count reps from (`rep_source`)** selector per card (`max`, `min`, `left`, `right`) — Left/Right unilateral plans like WCS can now be built and edited fully in the UI without hand-editing JSON. New plans still preserve `left`/`right` values when opened in Edit.
+  - **Artwork dropdown picker** listing your uploaded images/animations and bundled sample images (with live thumbnail preview and friendly labels instead of raw hash filenames), **Upload** button, and **URL…** option for external links. **Mirror** checkbox sits beside the picker at normal checkbox size.
+  - Per-card **↑ / ↓** reorder, **Duplicate**, **Remove**, **+ Add set**, per-set duplicate/remove, and **Set all = #1** to copy set 1 values to all sets.
+  - **+ Mirrored twin** (per card) and **+ Add L/R pair** (toolbar) generate opposite-side unilateral entries automatically: swaps `L (lewa)` ↔ `P (prawa)` / `L` ↔ `R` naming, flips `rep_source` `left`↔`right`, and flips `image_mirror`.
+  - Sticky **Save plan / Cancel** bar stays visible at the bottom while editing long plans. Full-resistance-mode labels and 44–48px touch targets; mobile card layout fits 390px screens without horizontal page scrolling.
+  - `GET /api/workouts` now also returns top-level `images` (bundled + uploaded artwork with `name`, `origin`, `label`, `url`) for the picker.
+  - Updated `DOCS.md` and README for Gym view, HUD, card builder, and safety behavior.
+
 - **Web UI overhaul (Wave 2 — Gym view, sticky HUD & gym-floor controls)**:
   - **Sticky top HUD** on every screen: bridge link health (`● Live` / `⚠ Stale`), cable `LOADED`/`IDLE` state, target kg/cable, **Gym view** toggle, and an always-reachable one-tap **Unload** button (no confirmation, visually distinct from Load).
   - **Stream staleness detection**: if no live update arrives from the bridge for >5 s (Wi-Fi drop, bridge restart, phone sleep), HUD shows `⚠ Stale` and a persistent warning bar — even if BLE still reports Connected. Recovers automatically when updates resume.

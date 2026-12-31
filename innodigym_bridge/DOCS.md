@@ -75,29 +75,43 @@ You can configure this in **two ways** (both survive app updates):
 - **Works with both Bluetooth modes**: local BlueZ (`esphome_proxy` blank) and ESPHome Bluetooth proxy (`esphome_proxy` set — reconnect calls go through the same proxy link).
 - **API / UI**: Connection card has an **Auto-connect & auto-reconnect** checkbox and shows the current target address and interval. `GET /api/state` includes `auto_connect` (`enabled`, `address`, `interval_s`, `active`). `POST /api/autoconnect` accepts `{"enabled": true, "address": "AA:BB:CC:DD:EE:FF", "name_hint": "P1 Plus", "interval_s": 600, "connect_now": true}` to set/save target and trigger an immediate connection attempt (`interval_s` in seconds: `600` = 10 min).
 
-## Guided Workouts (App v0.2.0+)
+## Guided Workouts & Gym View (App v0.2.0+, redesigned in v0.4.0)
 Open the **Workouts** section on the bridge web page (or `Innodigym` sidebar panel):
-- Pick a **Starter plan** or your own **saved plan**, optionally create/edit a plan with the built-in per-set table editor (weights per cable, reps, sets, rest seconds — consecutive rows with same exercise & mode group into sets, so warm-ups / dropsets work).
+- Pick a plan from **Saved plans** (listed first, and your last-selected plan is remembered on that browser) or **Starter plans**. **Delete** asks for confirmation.
+- **Gym view** (auto-active whenever a workout is running, or toggled anytime with the **`⛶ Gym`** button in the sticky top bar):
+  - Hides setup/diagnostics panels and keeps only the workout screen: big artwork, target kg/mode, large rep/rest counters, and phase-relevant buttons.
+  - **Sticky top HUD** is visible everywhere (even outside Gym view): browser↔bridge link health (`● Live` / `⚠ Stale`), cable `LOADED`/`IDLE` badge, target kg, Gym view toggle, and a one-tap amber **■ Unload** button (no confirmation, always reachable, never disabled while loaded).
+  - The artwork (GIF, WebP, PNG or animated SVG) is shown large on a light background for legibility and is never reloaded/reset on SSE updates; during rest it already shows the **next** exercise (labeled **Up next:**) so you can set up early.
+  - Beeps and 3-2-1 rest countdown cues play through **this browser device's speaker** (WebAudio — unmute your phone/tablet and tap once after reloading a page; machine buzzer volume is separate). Screen Wake Lock keeps the phone screen on while a workout runs, and vibration cues fire on phones that support it.
+  - If the browser loses contact with the bridge for >5 s (Wi-Fi drop, app restart), HUD switches to **`⚠ Stale`** with a red warning banner even if BLE still says Connected — so you never trust frozen numbers.
+- **Plan editor (exercise cards)**: click **New plan** or **Edit selected** to open cards — one card per exercise (cards never merge or split on save, so identical adjacent exercises stay separate). Each card has:
+  - Exercise name, **Resistance mode**, **Count reps from** (`rep_source`: `max`/`min`/`left`/`right`), **Mirror** toggle, and reorder/duplicate/remove buttons.
+  - Artwork dropdown grouped into **Your uploaded images & animations** and **Bundled sample images** (with live thumbnail preview), **Upload** button, or **URL…** for external `https://` links.
+  - Nested set rows (`kg/cable`, `Reps`, `Rest s`) with per-set duplicate/remove, `+ Add set`, and **Set all = #1** to copy set 1's values to every set.
+  - **+ Mirrored twin** on a card (or toolbar **+ Add L/R pair**) generates the opposite-side exercise automatically — swaps `L (lewa)` ↔ `P (prawa)` (or `L`/`R`) naming, flips `rep_source` `left`↔`right`, and flips `image_mirror` — making unilateral L/R plans quick to build.
+  - Sticky **Save plan / Cancel** bar stays at the bottom of the screen while you scroll.
 - Press **Start workout**:
-  1. Bridge sets the first set's weight/mode while machine is **unloaded**.
-  2. Press the **handle button** to start the set (or click Load if enabled).
-  3. Engine counts live reps (delta of machine's rep counters from set start), shows target progress and peak force, and beeps on device speaker when target reached.
-  4. Release the handle (or click **Finish set (Unload)**) — set is logged and the **rest timer** starts while the bridge **automatically applies the next set's weight**.
-  5. At rest end you get a ready cue; press handle for next set (or **Skip rest**).
+  1. Bridge sets the first set's weight/mode while machine is **unloaded** (only if **Auto-set target weight** is on).
+  2. Press the **handle button** to start the set (or click **Load now** if enabled, or **Begin set now** to count reps without a load command).
+  3. Engine counts live reps (delta of machine's rep counters from set start, honoring the exercise's `rep_source` and showing L/R machine counters below), shows target progress and peak force, and beeps when target reps are reached.
+  4. Release the handle (or click **■ Finish set & Unload**) — set is logged and the **rest timer** starts while the bridge **automatically applies the next set's weight**. **Finish set & Unload** also works while paused (unloads tension first).
+  5. During rest, use **Skip rest** or **Skip set**; **Stop workout** asks for confirmation and saves partial sets.
+  6. On completion, a **Session summary** shows duration, sets met target, total reps, volume (kg×reps) and per-exercise results.
 - **Auto-unload on target reps** is an opt-in checkbox at workout start (off by default). Engine **never** auto-loads resistance.
+- **Manual Resistance & Mode**: weight/mode controls are disabled while LOADED with an inline `Unload first…` hint, and while guided auto-weight is running. Use `−1 / −0.5 / +0.5 / +1` buttons or slider/field (synced to the machine while you aren't editing).
 - Plans are saved in `/data/workout_plans.json` and last 200 sessions in `/data/workout_history.json` — persisted by Supervisor across app updates.
 
 ### Exercise images & animated GIFs (App v0.3.0+)
 - Each exercise can have an optional `image` reference: an uploaded filename, a bundled filename (5 WCS animated GIFs + PNG stills are bundled), an `https://` / `http://` URL, or a base64 PNG/JPEG/GIF/WebP data URI.
-- Each exercise also accepts optional `"image_mirror": true` (or tick the **Mirror** checkbox in the **Image / GIF** column of the editor): flips the artwork left↔right with CSS `scaleX(-1)` without restarting animations (great for left vs right sides, e.g. set `image_mirror: true` on P/right entries so they face opposite to L/left). Text captions and labels outside the image never flip.
-- **In the UI**: click **Edit selected** (or **New plan**) on a saved plan → use the **Image / GIF** column to **Upload** a PNG, JPG, GIF, or WebP (up to 4 MB) or paste a filename/URL → **Save plan**. Editing a plan keeps each exercise's `rep_source` (left/right/min/max counter selection) and image intact.
+- Each exercise also accepts optional `"image_mirror": true` (or tick **Mirror** in the exercise card): flips the artwork left↔right with CSS `scaleX(-1)` without restarting animations (great for left vs right sides, e.g. set `image_mirror: true` on P/right entries so they face opposite to L/left). Text captions and labels outside the image never flip.
+- **In the UI**: click **Edit selected** (or **New plan**) on a saved plan → in each exercise card pick an existing image/animation from the **Artwork / animation** dropdown (uploaded files are labeled with the exercise name that already uses them) or click **Upload** to add a PNG, JPG, GIF, or WebP (up to 4 MB) or SVG (up to 2 MB) → **Save plan** (sticky bar at bottom). **Count reps from** (`rep_source`) is directly editable per card.
 - **In the workout player**: a large reference card shows the current exercise's image/GIF (during rest it already shows the **next** exercise so you can set up early). GIFs keep looping smoothly — SSE updates don't reset playback. Plan preview rows show small thumbnails.
 - **Via HTTP API**:
   - `POST /api/images/upload` — send raw image bytes with `Content-Type: image/gif` (or `image/png`, `image/jpeg`, `image/webp`) or JSON `{"data_base64": "..."}`. Returns `{"ok": true, "name": "<hash>.gif", "mime": "image/gif", "url": "api/images/<hash>.gif"}`. Bytes are magic-byte verified and stored **unmodified** in `/data/images/` so GIF animation frames and loop metadata are preserved.
 
 ### Animated SVG images (App v0.3.1+)
 - Animated vector SVGs (**SMIL** `<animate>` / `<animateTransform>` / `<animateMotion>` or inline `<style>` CSS `@keyframes`, infinite loop via `repeatCount="indefinite"` or `infinite`) work natively inside the workout player's `<img>` tag — resolution-independent and tiny.
-- Upload an `.svg` from **Edit selected → Image / GIF → Upload**, or send `POST /api/images/upload` with `Content-Type: image/svg+xml` (raw SVG XML body). Max size **2 MB**.
+- Upload an `.svg` from **Edit selected → Artwork / animation → Upload**, or send `POST /api/images/upload` with `Content-Type: image/svg+xml` (raw SVG XML body). Max size **2 MB**.
 - **Allowed SVG elements** (keep your artwork within these so nothing gets stripped): `svg, g, defs, style, title, desc, path, rect, circle, ellipse, line, polyline, polygon, animate, animateTransform, animateMotion, animateColor, linearGradient, radialGradient, stop, clipPath`.
   - Do **not** use `<a>`, `<script>`, `<image>`, `<use>`, `<foreignObject>`, `<set>`, `<mpath>`, `href`/`xlink:href` attributes, `on*` event attributes, or inline `style="..."` attributes — they are stripped by the sanitizer.
   - `<animate>` `attributeName` is restricted to geometry/paint attributes (never `href`); `<animateTransform>` always animates `transform`. `<style>` must not use `url()`, `@import`, or `expression()`.
@@ -111,7 +125,8 @@ In **Workouts** on the bridge web page (or **Innodigym** sidebar Ingress panel):
 - **Export JSON** — downloads plain `.json` with plan definitions **only** (no image files), useful for quick sharing or git-friendly text diffs when plans use external URLs or bundled images.
 - **Import ZIP / JSON…** — pick **either a `.zip` archive or a `.json` file** (auto-detected):
   - From a **`.zip`**: plans are imported and the `images/...` files inside the archive are restored into `/data/images/`, with plan image references wired to them automatically. If an image with the exact same bytes is already present, it is reused (no duplicates); if a *different* image happens to have the same filename, the imported copy gets a fresh filename and the imported plan is updated to point to it — your existing files and plans are never clobbered by an image name collision.
-  - Duplicate **plan IDs** follow the dropdown next to the button: **Rename duplicates** (default — fresh IDs, never overwrites your plans), **Skip duplicates**, or **Overwrite same ID**.
+  - Duplicate **plan IDs** follow the **If an imported plan ID already exists** selector inside **Import / Export plans**: **Rename duplicates** (default — fresh IDs, never overwrites your plans), **Skip duplicates**, or **Overwrite same ID**.
+- All Import / Export controls live inside the collapsible **Import / Export plans (backup & share)** section below **Delete** to keep the daily workout screen uncluttered.
   - External image URLs (`https://...`) are kept as URL references (not downloaded into the archive).
 - **Validation & security**: zip-slip paths (`../`) are ignored, archive sizes/entry counts are bounded, raster files are checked by magic bytes and stored byte-for-byte (GIF/WebP loops unchanged), archived SVGs are sanitized with the strict SVG allowlist, and **everything** (all plans and all images) is validated before anything is written to disk — an invalid file in the archive imports nothing.
 - **HTTP API** (for scripts/HA automations):
